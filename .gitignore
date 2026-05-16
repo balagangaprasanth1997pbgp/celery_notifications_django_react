@@ -1,0 +1,15 @@
+venv/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.idea/
+.vscode/
+celery.log
+*.sqlite3
+backend/venv/
+frontend/node_modules/
+frontend/dist/
+backend/__pycache__/
