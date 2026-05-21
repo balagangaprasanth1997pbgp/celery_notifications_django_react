@@ -35,3 +35,16 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"Push Sub for {self.user.email}"
+
+class BroadcastNotification(models.Model):
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    type = models.CharField(max_length=20, choices=Notification.TYPE_CHOICES, default='info')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Broadcast: {self.title}"
+

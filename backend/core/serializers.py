@@ -17,6 +17,20 @@ class UserSerializer(serializers.ModelSerializer):
             mobile_no=validated_data['mobile_no'],
             password=validated_data['password']
         )
+        
+        # Trigger a welcome notification for the new user asynchronously
+        from notifications.tasks import send_notification_task
+        # Add a 2-second delay to ensure the frontend WebSocket has time to connect
+        send_notification_task.apply_async(
+            kwargs={
+                'user_id': user.id,
+                'title': "Welcome!",
+                'message': f"Hello {user.username}, thank you for joining our platform!",
+                'notification_type': "success"
+            },
+            countdown=2
+        )
+        
         return user
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):

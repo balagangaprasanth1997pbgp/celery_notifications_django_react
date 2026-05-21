@@ -1,5 +1,15 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import useWebSocket, { ReadyState } from 'react-use-websocket';
+import useWebSocketPackage from 'react-use-websocket';
+const useWebSocket = typeof useWebSocketPackage === 'function' 
+    ? useWebSocketPackage 
+    : (useWebSocketPackage && typeof useWebSocketPackage.default === 'function'
+        ? useWebSocketPackage.default 
+        : (useWebSocketPackage && useWebSocketPackage.default && typeof useWebSocketPackage.default.default === 'function'
+            ? useWebSocketPackage.default.default 
+            : null));
+const ReadyState = (useWebSocketPackage && useWebSocketPackage.ReadyState) || {
+    CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3
+};
 import api from '../services/api';
 import { AuthContext } from './AuthContext';
 
@@ -19,6 +29,19 @@ export const NotificationProvider = ({ children }) => {
         reconnectInterval: 3000,
     });
 
+    const fetchNotifications = async () => {
+        try {
+            const [notifsRes, countRes] = await Promise.all([
+                api.get('notifications/'),
+                api.get('notifications/unread_count/')
+            ]);
+            setNotifications(notifsRes.data);
+            setUnreadCount(countRes.data.unread_count);
+        } catch (error) {
+            console.error("Error fetching notifications", error);
+        }
+    };
+
     useEffect(() => {
         if (user) {
             fetchNotifications();
@@ -35,18 +58,7 @@ export const NotificationProvider = ({ children }) => {
         }
     }, [lastMessage]);
 
-    const fetchNotifications = async () => {
-        try {
-            const [notifsRes, countRes] = await Promise.all([
-                api.get('notifications/'),
-                api.get('notifications/unread_count/')
-            ]);
-            setNotifications(notifsRes.data);
-            setUnreadCount(countRes.data.unread_count);
-        } catch (error) {
-            console.error("Error fetching notifications", error);
-        }
-    };
+
 
     const markAsRead = async (id) => {
         try {
